@@ -1,0 +1,1407 @@
+{
+  "title": "Acceptatietests Vlaams Termennetwerk",
+  "description": "De punten uit het bestek die meemoo één voor één aanvaardt, in de feedbackwidget: de API-punten in de GraphQL Playground, de punten van de zoekinterface in de zoekinterface.",
+  "groups": [
+    {
+      "id": "api",
+      "title": "GraphQL API"
+    },
+    {
+      "id": "ui",
+      "title": "Zoekinterface"
+    }
+  ],
+  "sections": [
+    {
+      "id": "3.4.2",
+      "title": "Zoek-API"
+    },
+    {
+      "id": "3.4.4",
+      "title": "Broncatalogus"
+    },
+    {
+      "id": "3.4.3",
+      "title": "Zoekinterface"
+    },
+    {
+      "id": "3.4.10",
+      "title": "Applicatie-integratie"
+    },
+    {
+      "id": "3.4.11",
+      "title": "Monitoring"
+    },
+    {
+      "id": "3.4.12",
+      "title": "Documentatie"
+    }
+  ],
+  "tests": [
+    {
+      "id": "ZA-01",
+      "section": "3.4.2",
+      "group": "api",
+      "title": "Zoeken in één geselecteerde bron",
+      "explanation": "Een applicatie stuurt een zoekvraag naar één bron die ze zelf kiest. Alleen die bron wordt bevraagd.",
+      "example": [
+        {
+          "label": "Bron",
+          "value": "RKDartists"
+        },
+        {
+          "label": "Bron-URI",
+          "value": "https://data.rkd.nl/rkdartists"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "Rubens"
+        }
+      ],
+      "expect": "Eén antwoord, van RKDartists, met resultaten zoals Peter Paul Rubens.",
+      "query": "{\n  terms(sources: [\"https://data.rkd.nl/rkdartists\"], query: \"Rubens\") {\n    source { uri name }\n    result {\n      __typename\n      ... on Terms { terms { uri prefLabel resultType } }\n      ... on Error { message }\n    }\n  }\n}",
+      "requirements": ["F2.1", "F2.5", "F2.13"]
+    },
+    {
+      "id": "ZA-02",
+      "section": "3.4.2",
+      "group": "api",
+      "title": "Zoeken in meerdere geselecteerde bronnen",
+      "explanation": "Eén zoekvraag gaat tegelijk naar meerdere bronnen. Elke bron antwoordt apart, zodat je ziet welk resultaat van waar komt.",
+      "example": [
+        {
+          "label": "Bronnen",
+          "value": "Wikidata personen, Gentse thesaurus, RKDartists, modethesaurus MoMu"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "Gent"
+        },
+        {
+          "label": "Limiet",
+          "value": "5 per bron"
+        }
+      ],
+      "expect": "Vier antwoorden, één per bron, elk met zijn eigen resultaten.",
+      "query": "{\n  terms(\n    sources: [\n      \"https://www.wikidata.org#vlaanderen-personen\"\n      \"https://stad.gent/id/conceptscheme/concept\"\n      \"https://data.rkd.nl/rkdartists\"\n      \"https://vtmk.data.momu.be/id/100001\"\n    ]\n    query: \"Gent\"\n    limit: 5\n  ) {\n    source { name }\n    result {\n      __typename\n      ... on Terms { terms { uri prefLabel } }\n      ... on Error { message }\n    }\n  }\n}",
+      "requirements": ["F2.2", "F2.13"]
+    },
+    {
+      "id": "ZA-03",
+      "section": "3.4.2",
+      "group": "api",
+      "title": "Bronnen meegeven in de zoekrequest",
+      "explanation": "De applicatie bepaalt zelf welke bronnen ze doorzoekt, met de lijst sources in de vraag. Bronnen die niet in die lijst staan, worden niet bevraagd.",
+      "example": [
+        {
+          "label": "Bronnen",
+          "value": "Gentse thesaurus en modethesaurus MoMu"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "kant"
+        }
+      ],
+      "expect": "Precies twee antwoorden: de Gentse thesaurus en de modethesaurus. Geen andere bron.",
+      "query": "{\n  terms(sources: [\"https://stad.gent/id/conceptscheme/concept\", \"https://vtmk.data.momu.be/id/100001\"], query: \"kant\", limit: 3) {\n    source { uri name }\n    result { __typename ... on Terms { terms { prefLabel } } }\n  }\n}",
+      "requirements": ["F2.3"]
+    },
+    {
+      "id": "ZA-04",
+      "section": "3.4.2",
+      "group": "api",
+      "title": "Zoeken op term of naam",
+      "explanation": "Je zoekt met een woord: een begrip in een thesaurus of de naam van een persoon. Deze vraag doet beide tegelijk.",
+      "example": [
+        {
+          "label": "Term",
+          "value": "belfort, in de Gentse thesaurus"
+        },
+        {
+          "label": "Naam",
+          "value": "Ensor, in RKDartists"
+        }
+      ],
+      "expect": "Bij “term” begrippen rond het belfort, bij “naam” James Ensor.",
+      "query": "{\n  term: terms(sources: [\"https://stad.gent/id/conceptscheme/concept\"], query: \"belfort\", limit: 3) {\n    result { ... on Terms { terms { uri prefLabel resultType } } }\n  }\n  naam: terms(sources: [\"https://data.rkd.nl/rkdartists\"], query: \"Ensor\", limit: 3) {\n    result { ... on Terms { terms { uri prefLabel resultType } } }\n  }\n}",
+      "requirements": ["F2.5"]
+    },
+    {
+      "id": "ZA-05",
+      "section": "3.4.2",
+      "group": "api",
+      "title": "Zoeken op URI",
+      "explanation": "Wie al een webadres (URI) van een term heeft, vraagt de term daarmee op. Het netwerk weet zelf bij welke bron het adres hoort.",
+      "example": [
+        {
+          "label": "URI’s",
+          "value": "https://vtmk.data.momu.be/id/106052 en https://stad.gent/id/concept/550009063"
+        }
+      ],
+      "expect": "Twee termen terug, elk met zijn naam, uit twee verschillende bronnen.",
+      "query": "{\n  lookup(uris: [\"https://vtmk.data.momu.be/id/106052\", \"https://stad.gent/id/concept/550009063\"]) {\n    uri\n    source { ... on Source { name } }\n    result { __typename ... on Term { prefLabel } }\n  }\n}",
+      "requirements": ["F2.14", "F4.13"]
+    },
+    {
+      "id": "ZA-06",
+      "section": "3.4.2",
+      "group": "api",
+      "title": "Aantal resultaten per bron beperken",
+      "explanation": "De applicatie vraagt een maximum aantal resultaten per bron, met limit. Geen enkele bron geeft er meer terug.",
+      "example": [
+        {
+          "label": "Bronnen",
+          "value": "Gentse thesaurus en modethesaurus MoMu"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "kerk"
+        },
+        {
+          "label": "Limiet",
+          "value": "2 per bron"
+        }
+      ],
+      "expect": "Hoogstens twee termen per bron.",
+      "query": "{\n  terms(sources: [\"https://stad.gent/id/conceptscheme/concept\", \"https://vtmk.data.momu.be/id/100001\"], query: \"kerk\", limit: 2) {\n    source { name }\n    result { ... on Terms { terms { uri prefLabel } } }\n  }\n}",
+      "requirements": ["F2.6"]
+    },
+    {
+      "id": "ZA-07",
+      "section": "3.4.2",
+      "group": "api",
+      "title": "Uniforme resultaten uit alle bronnen",
+      "explanation": "Elke bron heeft haar eigen datamodel, maar de API geeft alle resultaten in hetzelfde formaat terug. Een applicatie hoeft dus maar één formaat te kennen.",
+      "example": [
+        {
+          "label": "Bronnen",
+          "value": "Gentse thesaurus, modethesaurus MoMu, Wikidata"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "kant"
+        }
+      ],
+      "expect": "Bij elk resultaat dezelfde velden: uri, prefLabel, resultType en scopeNote, uit welke bron het ook komt.",
+      "query": "{\n  terms(sources: [\"https://stad.gent/id/conceptscheme/concept\", \"https://vtmk.data.momu.be/id/100001\", \"https://www.wikidata.org#alle-entiteiten\"], query: \"kant\", limit: 3) {\n    source { name }\n    result { ... on Terms { terms { uri prefLabel resultType scopeNote } } }\n  }\n}",
+      "requirements": ["F2.9", "F4.10", "F4.11"]
+    },
+    {
+      "id": "ZA-08",
+      "section": "3.4.2",
+      "group": "api",
+      "title": "Termdetails opvragen op basis van URI",
+      "explanation": "Met een URI vraag je alle details van een term op: andere namen, beschrijving, koppelingen naar andere databanken. Dat zijn dezelfde velden als bij zoeken.",
+      "example": [
+        {
+          "label": "URI",
+          "value": "http://www.wikidata.org/entity/Q5599 (Rubens in Wikidata)"
+        }
+      ],
+      "expect": "Rubens met zijn andere namen, een korte beschrijving, koppelingen (exactMatch) en het type “PERSON”.",
+      "query": "{\n  lookup(uris: [\"http://www.wikidata.org/entity/Q5599\"]) {\n    result {\n      ... on Term { prefLabel altLabel scopeNote resultType exactMatch { uri } }\n    }\n  }\n}",
+      "requirements": ["F4.3", "F4.4", "F4.13"]
+    },
+    {
+      "id": "ZA-09",
+      "section": "3.4.2",
+      "group": "api",
+      "title": "Foutafhandeling per bron",
+      "explanation": "Elke bron krijgt een eigen antwoord: resultaten, geen resultaten of een fout. Zo weet een applicatie per bron wat er gebeurde.",
+      "example": [
+        {
+          "label": "Vraag “leeg”",
+          "value": "een onzinwoord in de Gentse thesaurus"
+        },
+        {
+          "label": "Vraag “traag”",
+          "value": "Rubens in RKDartists, met 1 ms wachttijd"
+        }
+      ],
+      "expect": "Bij “leeg” een lege lijst (Terms zonder termen), bij “traag” een TimeoutError met uitleg.",
+      "query": "{\n  leeg: terms(sources: [\"https://stad.gent/id/conceptscheme/concept\"], query: \"qzxvbnmlkj\") {\n    result { __typename ... on Terms { terms { uri } } ... on Error { message } }\n  }\n  traag: terms(sources: [\"https://data.rkd.nl/rkdartists\"], query: \"Rubens\", timeoutMs: 1) {\n    result { __typename ... on Error { message } }\n  }\n}",
+      "requirements": ["F10.2", "F10.4", "F10.5"]
+    },
+    {
+      "id": "ZA-10",
+      "section": "3.4.2",
+      "group": "api",
+      "title": "Gedeeltelijke resultaten als een bron niet antwoordt",
+      "explanation": "Als één bron te traag is, krijg je toch de resultaten van de andere bronnen. De trage bron meldt een time-out in plaats van alles op te houden.",
+      "example": [
+        {
+          "label": "Bronnen",
+          "value": "Gentse thesaurus, modethesaurus MoMu, Wikidata plaatsen"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "Gent"
+        },
+        {
+          "label": "Wachttijd",
+          "value": "1 seconde (timeoutMs: 1000)"
+        }
+      ],
+      "expect": "Resultaten van de Gentse thesaurus en de modethesaurus; bij Wikidata plaatsen, die trager is, een TimeoutError.",
+      "query": "{\n  terms(sources: [\"https://stad.gent/id/conceptscheme/concept\", \"https://vtmk.data.momu.be/id/100001\", \"https://www.wikidata.org#vlaanderen-plaatsen\"], query: \"Gent\", limit: 3, timeoutMs: 1000) {\n    source { name }\n    responseTimeMs\n    result {\n      __typename\n      ... on Terms { terms { prefLabel } }\n      ... on Error { message }\n    }\n  }\n}",
+      "requirements": ["F2.8", "F10.1"]
+    },
+    {
+      "id": "ZA-11",
+      "section": "3.4.2",
+      "group": "api",
+      "title": "Broninformatie bij elk resultaat",
+      "explanation": "Bij elk antwoord staat uit welke bron het komt: naam, URI en bronhouder. Zo kan een applicatie de herkomst altijd tonen.",
+      "example": [
+        {
+          "label": "Bron",
+          "value": "modethesaurus MoMu"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "jurk"
+        }
+      ],
+      "expect": "Bij het antwoord de naam van de bron, haar URI en de bronhouder (MoMu).",
+      "query": "{\n  terms(sources: [\"https://vtmk.data.momu.be/id/100001\"], query: \"jurk\", limit: 5) {\n    source { uri name creators { name } }\n    result { ... on Terms { terms { uri prefLabel } } }\n  }\n}",
+      "requirements": ["F2.17", "F4.1"]
+    },
+    {
+      "id": "ZA-12",
+      "section": "3.4.2",
+      "group": "api",
+      "title": "Resultaatstype",
+      "explanation": "Een applicatie vraagt alleen een bepaald type, bijvoorbeeld personen, met het genre ‘persoon’. Elk resultaat zegt ook zelf welk type het is.",
+      "example": [
+        {
+          "label": "Bronnen",
+          "value": "Wikidata (alle entiteiten) en RKDartists"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "Rubens"
+        },
+        {
+          "label": "Genre",
+          "value": "persoon (https://termennetwerk.meemoo.be/genres/persoon)"
+        }
+      ],
+      "expect": "Alleen personen, elk met resultType “PERSON”; bovenaan de bronnen die personen bevatten.",
+      "query": "{\n  sources(genres: [\"https://termennetwerk.meemoo.be/genres/persoon\"]) { name }\n  terms(\n    sources: [\"https://www.wikidata.org#alle-entiteiten\", \"https://data.rkd.nl/rkdartists\"]\n    query: \"Rubens\"\n    genres: [\"https://termennetwerk.meemoo.be/genres/persoon\"]\n    limit: 5\n  ) {\n    source { name }\n    result { ... on Terms { terms { uri prefLabel resultType } } }\n  }\n}",
+      "requirements": ["F2.4", "F2.10", "F4.2"]
+    },
+    {
+      "id": "ZA-13",
+      "section": "3.4.2",
+      "group": "api",
+      "title": "Hiërarchische relaties",
+      "explanation": "Bij een term komen de bredere en de nauwere termen mee, als de bron ze heeft. Zo ziet een applicatie waar de term in de thesaurus staat.",
+      "example": [
+        {
+          "label": "URI",
+          "value": "https://vtmk.data.momu.be/id/106052 (modethesaurus MoMu)"
+        }
+      ],
+      "expect": "De term met minstens één bredere term (broader) en de nauwere termen (narrower).",
+      "query": "{\n  lookup(uris: [\"https://vtmk.data.momu.be/id/106052\"]) {\n    result {\n      ... on Term { prefLabel broader { uri prefLabel } narrower { uri prefLabel } related { uri prefLabel } }\n    }\n  }\n}",
+      "requirements": ["F2.11"]
+    },
+    {
+      "id": "BC-01",
+      "section": "3.4.4",
+      "group": "api",
+      "title": "Naam van de bron",
+      "explanation": "De catalogus geeft van elke bron de naam en een korte naam. Een applicatie haalt die machineleesbaar op.",
+      "example": [
+        {
+          "label": "Vraag",
+          "value": "de lijst van alle bronnen"
+        }
+      ],
+      "expect": "Negen bronnen, elk met een naam, bijvoorbeeld “Visuele Thesaurus voor Mode & Kostuums” (VTMK).",
+      "query": "{\n  sources {\n    uri\n    name\n    alternateName\n  }\n}",
+      "requirements": ["F3.1", "F3.3"]
+    },
+    {
+      "id": "BC-02",
+      "section": "3.4.4",
+      "group": "api",
+      "title": "Bronhouder",
+      "explanation": "Bij elke bron staat wie ze beheert. Zo weet je bij wie de termen vandaan komen.",
+      "example": [
+        {
+          "label": "Vraag",
+          "value": "de bronnen met hun bronhouder"
+        }
+      ],
+      "expect": "Bij elke bron de bronhouder, bijvoorbeeld MoMu, Stad Gent, RKD of Getty.",
+      "query": "{\n  sources {\n    name\n    creators { name alternateName }\n  }\n}",
+      "requirements": ["F3.3"]
+    },
+    {
+      "id": "BC-03",
+      "section": "3.4.4",
+      "group": "api",
+      "title": "Status van de bron",
+      "explanation": "Een eigen monitor test elke bron geregeld. De catalogus geeft de laatste status en het tijdstip van de controle.",
+      "example": [
+        {
+          "label": "Vraag",
+          "value": "de bronnen met hun status"
+        }
+      ],
+      "expect": "Bij elke bron isAvailable (true of false) en lastChecked met een recent tijdstip.",
+      "query": "{\n  sources {\n    name\n    status { isAvailable lastChecked }\n  }\n}",
+      "requirements": ["F3.2", "F10.11"]
+    },
+    {
+      "id": "BC-04",
+      "section": "3.4.4",
+      "group": "api",
+      "title": "Beschikbare talen",
+      "explanation": "De catalogus zegt in welke talen elke bron haar termen aanbiedt. Een applicatie weet zo welke talen ze kan vragen.",
+      "example": [
+        {
+          "label": "Vraag",
+          "value": "de bronnen met hun talen"
+        }
+      ],
+      "expect": "Bij elke bron haar talen, bijvoorbeeld nl en en, en vier talen voor Getty TGN.",
+      "query": "{\n  sources {\n    name\n    inLanguage\n  }\n}",
+      "requirements": ["F3.2", "F3.13"]
+    },
+    {
+      "id": "BC-05",
+      "section": "3.4.4",
+      "group": "api",
+      "title": "Ondersteunde resultaattypes",
+      "explanation": "De genres van een bron zeggen welke types ze bevat: concepten, personen, organisaties, plaatsen of gebeurtenissen. Zo weet een applicatie welke bron ze voor welk veld gebruikt.",
+      "example": [
+        {
+          "label": "Vraag",
+          "value": "de bronnen met hun genres"
+        }
+      ],
+      "expect": "Bij RKDartists Personen en Organisaties, bij de modethesaurus Concepten, Objecten, Materialen en Technieken.",
+      "query": "{\n  sources {\n    name\n    genres { uri name }\n  }\n}",
+      "requirements": ["F3.2", "F1.3"]
+    },
+    {
+      "id": "BC-06",
+      "section": "3.4.4",
+      "group": "api",
+      "title": "Technische beperkingen",
+      "explanation": "Vandaag is dat de maximale wachttijd per bron. Een trage bron krijgt een langere wachttijd, zonder de andere op te houden.",
+      "example": [
+        {
+          "label": "Vraag",
+          "value": "de bronnen met hun wachttijd"
+        }
+      ],
+      "expect": "Bij elke bron een timeoutMs, in milliseconden.",
+      "query": "{\n  sources {\n    name\n    timeoutMs\n  }\n}",
+      "requirements": ["F3.2", "F3.7"],
+      "partial": "Vandaag alleen de wachttijd per bron."
+    },
+    {
+      "id": "BC-07",
+      "section": "3.4.4",
+      "group": "api",
+      "title": "Inhoudelijke focus of domein",
+      "explanation": "Elke bron heeft een korte beschrijving van wat erin staat. Zo kies je de juiste bron voor een veld.",
+      "example": [
+        {
+          "label": "Vraag",
+          "value": "de bronnen met hun beschrijving"
+        }
+      ],
+      "expect": "Bij elke bron een beschrijving, bijvoorbeeld “Tweetalige thesaurus met 1 292 termen over mode en kostuums”.",
+      "query": "{\n  sources {\n    name\n    description\n  }\n}",
+      "requirements": ["F3.13"]
+    },
+    {
+      "id": "BC-08",
+      "section": "3.4.4",
+      "group": "api",
+      "title": "Thematische groepering",
+      "explanation": "Bronnen zijn gegroepeerd per onderwerp (genre), uit de Vlaamse genrelijst. Je kan de bronnen van één onderwerp opvragen.",
+      "example": [
+        {
+          "label": "Onderwerp",
+          "value": "persoon (https://termennetwerk.meemoo.be/genres/persoon)"
+        }
+      ],
+      "expect": "Alleen de bronnen met personen: RKDartists, ULAN, Wikidata alle entiteiten en Wikidata personen.",
+      "query": "{\n  sources(genres: [\"https://termennetwerk.meemoo.be/genres/persoon\"]) {\n    name\n    genres { name }\n  }\n}",
+      "requirements": ["F3.13"]
+    },
+    {
+      "id": "BC-09",
+      "section": "3.4.4",
+      "group": "ui",
+      "title": "Informatie over beschikbaarheid",
+      "explanation": "De statuspagina toont per bron of ze de voorbije dagen beschikbaar was. Zo zie je of een bron vaak hapert.",
+      "example": [
+        {
+          "label": "Pagina",
+          "value": "Statuspagina"
+        }
+      ],
+      "expect": "Per bron een rij dagen met hun beschikbaarheid; een dag aanklikken toont de metingen.",
+      "url": "/nl/status",
+      "requirements": ["F3.2", "F10.9"]
+    },
+    {
+      "id": "ZI-01",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Vrij zoeken op term of naam",
+      "explanation": "Je typt een woord en zoekt in de gekozen bronnen. De resultaten verschijnen per bron.",
+      "example": [
+        {
+          "label": "Bron",
+          "value": "modethesaurus MoMu"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "jurk"
+        }
+      ],
+      "expect": "Termen zoals avondjurken en cocktailjurken, met hun omschrijving.",
+      "url": "/nl?q=jurk&datasets=https://vtmk.data.momu.be/id/100001",
+      "requirements": ["F7.2", "F2.5"]
+    },
+    {
+      "id": "ZI-02",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Zoeken op labels in verschillende talen",
+      "explanation": "Je kan zoeken met een woord in een andere taal dan het Nederlands. De bron zoekt in alle talen die ze heeft.",
+      "example": [
+        {
+          "label": "Bron",
+          "value": "modethesaurus MoMu"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "dress (Engels)"
+        }
+      ],
+      "expect": "Dezelfde jurken als met “jurk”, gevonden via hun Engelse naam.",
+      "url": "/nl?q=dress&datasets=https://vtmk.data.momu.be/id/100001",
+      "requirements": ["F2.19"]
+    },
+    {
+      "id": "ZI-03",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Taalkeuze of taalfallback",
+      "explanation": "Met de taalwissel (NL/EN) en “Taal van de resultaten” kies je in welke taal je de termen ziet. Heeft een term die taal niet, dan zie je een andere taal, met het taallabel erbij.",
+      "example": [
+        {
+          "label": "Bron",
+          "value": "modethesaurus MoMu"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "jurk"
+        },
+        {
+          "label": "Probeer",
+          "value": "zet de taal op EN"
+        }
+      ],
+      "expect": "De namen van de termen in het Engels; een omschrijving die alleen in het Nederlands bestaat, staat er met “NL” bij.",
+      "url": "/en?q=jurk&datasets=https://vtmk.data.momu.be/id/100001",
+      "requirements": ["F2.19"]
+    },
+    {
+      "id": "ZI-04",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Alle bronnen of een eigen selectie",
+      "explanation": "Je zoekt in alle bronnen tegelijk, of kiest er zelf een paar in “Terminologiebronnen”. Je keuze staat in het adres, zodat je ze kan delen.",
+      "example": [
+        {
+          "label": "Probeer",
+          "value": "kies “Alle bronnen” en daarna één bron"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "Gent"
+        }
+      ],
+      "expect": "Bij alle bronnen een antwoord van elke bron; bij een eigen selectie alleen van die bronnen.",
+      "url": "/nl?q=Gent",
+      "requirements": ["F2.20", "F7.3"]
+    },
+    {
+      "id": "ZI-05",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Zoeken op URI",
+      "explanation": "Naast zoeken met woorden kan je een term rechtstreeks opzoeken met zijn webadres. Dat staat in het tabblad “Zoeken met URI”.",
+      "example": [
+        {
+          "label": "URI",
+          "value": "https://vtmk.data.momu.be/id/106033"
+        }
+      ],
+      "expect": "De term “onderbroeken” met zijn details.",
+      "url": "/nl/lookup?uri=https://vtmk.data.momu.be/id/106033",
+      "requirements": ["F2.22"]
+    },
+    {
+      "id": "ZI-06",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Filteren op bron",
+      "explanation": "Je beperkt de resultaten tot de bronnen die je kiest. Een bron weghalen haalt ook haar resultaten weg.",
+      "example": [
+        {
+          "label": "Bronnen",
+          "value": "Gentse thesaurus en modethesaurus MoMu"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "hoed"
+        },
+        {
+          "label": "Probeer",
+          "value": "haal één bron weg en zoek opnieuw"
+        }
+      ],
+      "expect": "Eerst resultaten van beide bronnen, daarna alleen van de bron die overblijft.",
+      "url": "/nl?q=hoed&datasets=https://vtmk.data.momu.be/id/100001,https://stad.gent/id/conceptscheme/concept",
+      "requirements": ["F2.21", "F2.19"]
+    },
+    {
+      "id": "ZI-07",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Filteren op resultaatstype",
+      "explanation": "Bij bronnen met verschillende soorten termen kies je een type, bijvoorbeeld Persoon. Je ziet dan alleen termen van dat type.",
+      "example": [
+        {
+          "label": "Bronnen",
+          "value": "Wikidata (alle entiteiten) en RKDartists"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "Rubens"
+        },
+        {
+          "label": "Type",
+          "value": "Persoon"
+        }
+      ],
+      "expect": "Alleen personen, zoals Peter Paul Rubens; geen schilderijen of straten.",
+      "url": "/nl?q=Rubens&datasets=https://www.wikidata.org%23alle-entiteiten,https://data.rkd.nl/rkdartists&genres=https://termennetwerk.meemoo.be/genres/persoon",
+      "requirements": ["F2.19", "F2.4"]
+    },
+    {
+      "id": "ZI-08",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Resultaten per bron",
+      "explanation": "De resultaten staan gegroepeerd per bron, met het aantal per bron. Overlappende termen uit verschillende bronnen staan zo naast elkaar.",
+      "example": [
+        {
+          "label": "Bronnen",
+          "value": "modethesaurus MoMu en Gentse thesaurus"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "hoed"
+        }
+      ],
+      "expect": "Een blok per bron, elk met zijn naam en zijn aantal resultaten.",
+      "url": "/nl?q=hoed&datasets=https://vtmk.data.momu.be/id/100001,https://stad.gent/id/conceptscheme/concept",
+      "requirements": ["F1.6", "F2.17"]
+    },
+    {
+      "id": "ZI-09",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Bronvermelding bij elk resultaat",
+      "explanation": "Bij elk resultaat zie je uit welke bron het komt. Ook in de detailweergave staat de bron.",
+      "example": [
+        {
+          "label": "Bronnen",
+          "value": "modethesaurus MoMu en Gentse thesaurus"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "hoed"
+        }
+      ],
+      "expect": "Bij elk resultaat de naam van de bron en de bronhouder.",
+      "url": "/nl?q=hoed&datasets=https://vtmk.data.momu.be/id/100001,https://stad.gent/id/conceptscheme/concept",
+      "requirements": ["F4.15", "F2.17"]
+    },
+    {
+      "id": "ZI-10",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Detailweergave van een resultaat",
+      "explanation": "Een klik op de naam van een term opent zijn detail. Daar staan alle gegevens die de bron over de term heeft.",
+      "example": [
+        {
+          "label": "Zoekopdracht",
+          "value": "jurk, in de modethesaurus"
+        },
+        {
+          "label": "Probeer",
+          "value": "klik op een term"
+        }
+      ],
+      "expect": "Een pagina met de naam, de omschrijving, de URI en de verwante termen.",
+      "url": "/nl?q=jurk&datasets=https://vtmk.data.momu.be/id/100001",
+      "requirements": ["F7.5", "F7.4"]
+    },
+    {
+      "id": "ZI-11",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Beschikbare metadata tonen",
+      "explanation": "Bij een persoon of een plaats toont de interface ook de gegevens die de bron daarover heeft, zoals levensdata en beroep. Bij een begrip de omschrijving en andere namen.",
+      "example": [
+        {
+          "label": "URI",
+          "value": "http://www.wikidata.org/entity/Q5599 (Rubens)"
+        }
+      ],
+      "expect": "Rubens met geboren, overleden, beroep en nationaliteit.",
+      "url": "/nl/lookup?uri=http://www.wikidata.org/entity/Q5599",
+      "requirements": ["F4.14", "F4.1"]
+    },
+    {
+      "id": "ZI-12",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Bredere, nauwere en gerelateerde termen",
+      "explanation": "Bij een term staan de bredere, nauwere en gerelateerde termen. Ze zijn klikbaar, zodat je door de thesaurus kan wandelen.",
+      "example": [
+        {
+          "label": "URI",
+          "value": "https://vtmk.data.momu.be/id/106052"
+        }
+      ],
+      "expect": "Onder de term een bredere term en een lijst nauwere termen, allemaal aanklikbaar.",
+      "url": "/nl/lookup?uri=https://vtmk.data.momu.be/id/106052",
+      "requirements": ["F2.23"]
+    },
+    {
+      "id": "ZI-13",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Het hiërarchische pad",
+      "explanation": "Op de pagina Hiërarchie zie je waar een term in de boom van de bron staat. Het pad tot het topbegrip staat bovenaan, alle paden als er meerdere zijn.",
+      "example": [
+        {
+          "label": "Bron",
+          "value": "modethesaurus MoMu"
+        },
+        {
+          "label": "Term",
+          "value": "onderbroeken"
+        }
+      ],
+      "expect": "Bovenaan “kleding › ondergoed › onderbroeken”; de boom staat op die plaats open.",
+      "url": "/nl/hierarchie?bron=https://vtmk.data.momu.be/id/100001&term=https://vtmk.data.momu.be/id/106033",
+      "requirements": ["F4.16", "F5.1", "F2.23"]
+    },
+    {
+      "id": "ZI-14",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "URI’s kopiëren",
+      "explanation": "Elke term heeft een knop “Kopieer URI”, in de resultaten en in het detail. Zo neem je het webadres over in je eigen systeem.",
+      "example": [
+        {
+          "label": "Zoekopdracht",
+          "value": "jurk, in de modethesaurus"
+        },
+        {
+          "label": "Probeer",
+          "value": "klik op Kopieer URI en plak het ergens"
+        }
+      ],
+      "expect": "Het webadres van de term in je klembord, bijvoorbeeld https://vtmk.data.momu.be/id/105840.",
+      "url": "/nl?q=jurk&datasets=https://vtmk.data.momu.be/id/100001",
+      "requirements": ["F7.6", "F7.7"]
+    },
+    {
+      "id": "ZI-15",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Doorklikken naar de originele bron",
+      "explanation": "Met “Bekijk bij bron” open je de term op de website van de bronhouder. Zo zie je wat de bron zelf toont.",
+      "example": [
+        {
+          "label": "Zoekopdracht",
+          "value": "jurk, in de modethesaurus"
+        },
+        {
+          "label": "Probeer",
+          "value": "klik op Bekijk bij bron"
+        }
+      ],
+      "expect": "Een nieuw tabblad met de term op de website van de bron.",
+      "url": "/nl?q=jurk&datasets=https://vtmk.data.momu.be/id/100001",
+      "requirements": ["F4.17"]
+    },
+    {
+      "id": "ZI-16",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Duidelijke meldingen bij fouten en time-outs",
+      "explanation": "Na een zoekactie zie je per bron of ze resultaten gaf, geen resultaten had, niet bereikbaar was of te traag antwoordde. Een fout bij één bron houdt de andere niet op.",
+      "example": [
+        {
+          "label": "Bronnen",
+          "value": "alle bronnen"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "qzxvbnmlkj (een onzinwoord)"
+        }
+      ],
+      "expect": "Per bron de melding “geen resultaten”; een bron die niet antwoordt, krijgt een eigen melding.",
+      "url": "/nl?q=qzxvbnmlkj",
+      "requirements": ["F2.18", "F10.3", "F10.12"]
+    },
+    {
+      "id": "ZI-17",
+      "section": "3.4.3",
+      "group": "ui",
+      "title": "Vlaamse huisstijl, terminologie, contact",
+      "explanation": "De interface volgt de huisstijl van meemoo, in vier vormgevingen om uit te kiezen. Je wisselt ze met het menu rechtsboven.",
+      "example": [
+        {
+          "label": "Probeer",
+          "value": "het menu met “Helder” rechtsboven"
+        }
+      ],
+      "expect": "Vier vormgevingen; de keuze blijft bewaard.",
+      "url": "/nl",
+      "requirements": ["F7.2"],
+      "partial": "Vier vormgevingen om uit te kiezen; de definitieve kiest meemoo."
+    },
+    {
+      "id": "AI-01",
+      "section": "3.4.10",
+      "group": "ui",
+      "title": "Zoekvraag naar één of meer bronnen",
+      "explanation": "De integratiegids toont hoe een beheersysteem een zoekvraag stuurt. Met “Uitvoeren” zie je het antwoord van de API.",
+      "example": [
+        {
+          "label": "Pagina",
+          "value": "Integratiegids, stap Zoeken"
+        }
+      ],
+      "expect": "Een voorbeeldvraag met een knop Uitvoeren; het antwoord verschijnt eronder.",
+      "url": "/nl/integratie#zoeken",
+      "requirements": ["F8.1", "F11.8"]
+    },
+    {
+      "id": "AI-02",
+      "section": "3.4.10",
+      "group": "ui",
+      "title": "Per registratieveld de bronnen bepalen",
+      "explanation": "Een beheersysteem kiest per veld welke bronnen en types het toont, bijvoorbeeld alleen personen voor het veld Maker. De zoekwidget neemt die keuze als instelling.",
+      "example": [
+        {
+          "label": "Pagina",
+          "value": "Zoekwidget"
+        },
+        {
+          "label": "Probeer",
+          "value": "kies bronnen en een type in de configurator"
+        }
+      ],
+      "expect": "De voorbeeldwidget zoekt alleen in de gekozen bronnen en types; de code eronder past zich aan.",
+      "url": "/nl/widget",
+      "requirements": ["F8.3"]
+    },
+    {
+      "id": "AI-03",
+      "section": "3.4.10",
+      "group": "ui",
+      "title": "Termen laten kiezen door de gebruiker",
+      "explanation": "In de zoekwidget typt een registrator een woord en kiest een term uit de lijst. Zo vult hij een veld met een term uit een bron.",
+      "example": [
+        {
+          "label": "Pagina",
+          "value": "Zoekwidget"
+        },
+        {
+          "label": "Probeer",
+          "value": "zoek Rubens en kies een resultaat"
+        }
+      ],
+      "expect": "De gekozen term verschijnt als keuze, met naam, bron en URI.",
+      "url": "/nl/widget",
+      "requirements": ["F8.1", "F8.2"]
+    },
+    {
+      "id": "AI-04",
+      "section": "3.4.10",
+      "group": "ui",
+      "title": "De gekozen URI bewaren",
+      "explanation": "De integratiegids legt uit welke gegevens een systeem bewaart als een term gekozen is. De URI blijft daarbij ongewijzigd.",
+      "example": [
+        {
+          "label": "Pagina",
+          "value": "Integratiegids, stap Bewaren"
+        }
+      ],
+      "expect": "Een voorbeeld van wat je bewaart: URI, naam, bron, type en taal.",
+      "url": "/nl/integratie#bewaren",
+      "requirements": ["F4.7", "F8.2", "F11.3"]
+    },
+    {
+      "id": "AI-05",
+      "section": "3.4.10",
+      "group": "api",
+      "title": "Label, bron en identifier opslaan",
+      "explanation": "Wie een term bewaart, haalt in één vraag de URI, de naam, de bron en het type op. Dat zijn de aanbevolen opslaggegevens.",
+      "example": [
+        {
+          "label": "URI",
+          "value": "http://www.wikidata.org/entity/Q102728 (Ieper)"
+        }
+      ],
+      "expect": "De URI, de naam “Ieper”, de bron (Wikidata) en het type “PLACE”.",
+      "query": "{\n  lookup(uris: [\"http://www.wikidata.org/entity/Q102728\"]) {\n    uri\n    source { ... on Source { uri name } }\n    result { ... on Term { uri prefLabel resultType } }\n  }\n}",
+      "requirements": ["F4.6", "F4.8", "F8.2"]
+    },
+    {
+      "id": "AI-06",
+      "section": "3.4.10",
+      "group": "api",
+      "title": "Bestaande URI’s opnieuw opzoeken",
+      "explanation": "Een systeem dat een URI bewaard heeft, vraagt later de actuele gegevens op. Zo blijft de naam in het systeem gelijk met de bron.",
+      "example": [
+        {
+          "label": "Bewaarde URI",
+          "value": "http://www.wikidata.org/entity/Q5599 (Rubens)"
+        }
+      ],
+      "expect": "De actuele naam en de bron van de term.",
+      "query": "{\n  lookup(uris: [\"http://www.wikidata.org/entity/Q5599\"]) {\n    uri\n    source { ... on Source { name } }\n    result { __typename ... on Term { prefLabel } }\n  }\n}",
+      "requirements": ["F4.13", "F2.14"]
+    },
+    {
+      "id": "AI-07",
+      "section": "3.4.10",
+      "group": "api",
+      "title": "Foutmeldingen correct verwerken",
+      "explanation": "Een URI die niet bestaat, geeft een duidelijke foutcode in plaats van een leeg of fout antwoord. Zo kan een systeem melden dat een bewaarde term verdwenen is.",
+      "example": [
+        {
+          "label": "Vraag “onbekend”",
+          "value": "een niet-bestaande URI in de modethesaurus"
+        },
+        {
+          "label": "Vraag “geenbron”",
+          "value": "een URI van geen enkele bron"
+        }
+      ],
+      "expect": "Bij “onbekend” NotFoundError, bij “geenbron” SourceNotFoundError.",
+      "query": "{\n  onbekend: lookup(uris: [\"https://vtmk.data.momu.be/id/999999999\"]) {\n    result { __typename }\n  }\n  geenbron: lookup(uris: [\"https://example.org/term/1\"]) {\n    source { __typename }\n  }\n}",
+      "requirements": ["F4.5", "F10.4"]
+    },
+    {
+      "id": "MO-01",
+      "section": "3.4.11",
+      "group": "ui",
+      "title": "Status op de bronnenpagina",
+      "explanation": "Op de bronnenpagina staat bij elke bron of ze beschikbaar is, en wanneer dat het laatst gecontroleerd werd.",
+      "example": [
+        {
+          "label": "Pagina",
+          "value": "Bronnen"
+        }
+      ],
+      "expect": "Bij elke bron “Beschikbaar” of “Niet beschikbaar”, met de datum van de laatste controle.",
+      "url": "/nl/sources",
+      "requirements": ["F10.11", "F3.13", "F3.12"]
+    },
+    {
+      "id": "MO-02",
+      "section": "3.4.11",
+      "group": "ui",
+      "title": "Foutmelding per bron na een zoekactie",
+      "explanation": "Na een zoekactie krijgt elke bron haar eigen melding. Als één bron faalt, staat dat bij die bron.",
+      "example": [
+        {
+          "label": "Bronnen",
+          "value": "alle bronnen"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "Gent"
+        }
+      ],
+      "expect": "Per bron het aantal resultaten, of een melding als de bron niet antwoordde.",
+      "url": "/nl?q=Gent",
+      "requirements": ["F10.12", "F2.18"]
+    },
+    {
+      "id": "MO-03",
+      "section": "3.4.11",
+      "group": "api",
+      "title": "Onderscheid: geen resultaten, niet bereikbaar, niet tijdig",
+      "explanation": "Geen resultaten, een fout en een time-out zijn drie verschillende antwoorden. Zo weet je of er echt niets is, of dat de bron niet antwoordde.",
+      "example": [
+        {
+          "label": "Vraag “leeg”",
+          "value": "een onzinwoord in de Gentse thesaurus"
+        },
+        {
+          "label": "Vraag “traag”",
+          "value": "Rubens in RKDartists, met 1 ms wachttijd"
+        }
+      ],
+      "expect": "Bij “leeg” Terms zonder termen; bij “traag” TimeoutError.",
+      "query": "{\n  leeg: terms(sources: [\"https://stad.gent/id/conceptscheme/concept\"], query: \"qzxvbnmlkj\") {\n    result { __typename ... on Terms { terms { uri } } }\n  }\n  traag: terms(sources: [\"https://data.rkd.nl/rkdartists\"], query: \"Rubens\", timeoutMs: 1) {\n    result { __typename ... on Error { message } }\n  }\n}",
+      "requirements": ["F10.5", "F10.2", "F10.3"]
+    },
+    {
+      "id": "MO-04",
+      "section": "3.4.11",
+      "group": "api",
+      "title": "Gedeeltelijke resultaten",
+      "explanation": "Antwoordt één bron niet op tijd, dan komen de andere resultaten toch door. Bij de trage bron staat een time-out.",
+      "example": [
+        {
+          "label": "Bronnen",
+          "value": "Gentse thesaurus, modethesaurus MoMu, Wikidata plaatsen"
+        },
+        {
+          "label": "Zoekopdracht",
+          "value": "Gent"
+        },
+        {
+          "label": "Wachttijd",
+          "value": "1 seconde"
+        }
+      ],
+      "expect": "Twee bronnen met resultaten, Wikidata plaatsen met TimeoutError.",
+      "query": "{\n  terms(sources: [\"https://stad.gent/id/conceptscheme/concept\", \"https://vtmk.data.momu.be/id/100001\", \"https://www.wikidata.org#vlaanderen-plaatsen\"], query: \"Gent\", limit: 3, timeoutMs: 1000) {\n    source { name }\n    result { __typename ... on Terms { terms { prefLabel } } ... on Error { message } }\n  }\n}",
+      "requirements": ["F10.1", "F2.8"]
+    },
+    {
+      "id": "MO-05",
+      "section": "3.4.11",
+      "group": "ui",
+      "title": "Registratie van responstijden en fouttypes",
+      "explanation": "De statuspagina toont per bron de beschikbaarheid en de responstijden van de metingen. Het soort fout wordt nog niet bewaard.",
+      "example": [
+        {
+          "label": "Pagina",
+          "value": "Statuspagina"
+        },
+        {
+          "label": "Probeer",
+          "value": "klik op een dag bij een bron"
+        }
+      ],
+      "expect": "Per meting het tijdstip, de status en de responstijd.",
+      "url": "/nl/status",
+      "requirements": ["F10.9"],
+      "partial": "Het soort fout wordt nog niet bewaard."
+    },
+    {
+      "id": "DO-01",
+      "section": "3.4.12",
+      "group": "api",
+      "title": "Beschrijving van de API",
+      "explanation": "De API beschrijft zichzelf: elk type en elk veld heeft een uitleg. In deze playground open je die met het boekje links (Documentation Explorer).",
+      "example": [
+        {
+          "label": "Probeer",
+          "value": "open de Documentation Explorer en kies Query › terms"
+        }
+      ],
+      "expect": "Bij terms elk argument met zijn uitleg, zoals sources, genres en limit.",
+      "query": "{\n  __type(name: \"Query\") {\n    fields {\n      name\n      description\n      args { name description }\n    }\n  }\n}",
+      "requirements": ["F11.1", "F4.12"]
+    },
+    {
+      "id": "DO-02",
+      "section": "3.4.12",
+      "group": "ui",
+      "title": "Voorbeeldrequests",
+      "explanation": "De integratiegids heeft voorbeeldvragen voor zoeken in één of meerdere bronnen en voor opzoeken op URI. Elke vraag kan je meteen uitvoeren.",
+      "example": [
+        {
+          "label": "Pagina",
+          "value": "Integratiegids"
+        }
+      ],
+      "expect": "Per stap een voorbeeldvraag met de knop Uitvoeren.",
+      "url": "/nl/integratie",
+      "requirements": ["F11.5", "F11.8"],
+      "partial": "De volledige documentatie volgt in het beheerportaal."
+    },
+    {
+      "id": "DO-03",
+      "section": "3.4.12",
+      "group": "ui",
+      "title": "Uitleg over bronselectie",
+      "explanation": "De integratiegids legt uit hoe een systeem per veld de bronnen kiest. Ze toont hoe je de bronnen ophaalt en meegeeft.",
+      "example": [
+        {
+          "label": "Pagina",
+          "value": "Integratiegids, stap Per veld de bronnen kiezen"
+        }
+      ],
+      "expect": "Uitleg en een voorbeeldvraag om de bronnen op te halen.",
+      "url": "/nl/integratie#bronnen",
+      "requirements": ["F11.6"],
+      "partial": "De volledige documentatie volgt in het beheerportaal."
+    },
+    {
+      "id": "DO-04",
+      "section": "3.4.12",
+      "group": "ui",
+      "title": "Uitleg over zoeken op term",
+      "explanation": "De integratiegids legt uit hoe je met een woord zoekt, in één of meer bronnen. Met een voorbeeld dat je kan uitvoeren.",
+      "example": [
+        {
+          "label": "Pagina",
+          "value": "Integratiegids, stap Zoeken"
+        }
+      ],
+      "expect": "Uitleg en een voorbeeldvraag met een zoekwoord.",
+      "url": "/nl/integratie#zoeken",
+      "requirements": ["F11.6"],
+      "partial": "De volledige documentatie volgt in het beheerportaal."
+    },
+    {
+      "id": "DO-05",
+      "section": "3.4.12",
+      "group": "ui",
+      "title": "Uitleg over zoeken op URI",
+      "explanation": "De integratiegids legt uit hoe je een bewaarde URI opnieuw opzoekt. Met een voorbeeld dat je kan uitvoeren.",
+      "example": [
+        {
+          "label": "Pagina",
+          "value": "Integratiegids, stap Opnieuw opzoeken"
+        }
+      ],
+      "expect": "Uitleg en een voorbeeldvraag met een URI.",
+      "url": "/nl/integratie#opzoeken",
+      "requirements": ["F11.6", "F4.13"],
+      "partial": "De volledige documentatie volgt in het beheerportaal."
+    },
+    {
+      "id": "DO-06",
+      "section": "3.4.12",
+      "group": "ui",
+      "title": "Uitleg over foutmeldingen",
+      "explanation": "De veelgestelde vragen leggen uit wat elke foutmelding betekent, zoals ServerError en TimeoutError. Ook de integratiegids heeft een stap over fouten.",
+      "example": [
+        {
+          "label": "Pagina",
+          "value": "Veelgestelde vragen voor ontwikkelaars"
+        }
+      ],
+      "expect": "Een uitleg per foutmelding.",
+      "url": "/nl/faq1#ServerError",
+      "requirements": ["F11.2", "F11.9"]
+    },
+    {
+      "id": "DO-07",
+      "section": "3.4.12",
+      "group": "ui",
+      "title": "Uitleg over bronstatus",
+      "explanation": "De bronnen- en de statuspagina leggen uit wat de status van een bron betekent. Zo begrijp je waarom een bron soms niet antwoordt.",
+      "example": [
+        {
+          "label": "Pagina",
+          "value": "Statuspagina"
+        }
+      ],
+      "expect": "Uitleg over de status en de metingen boven de lijst.",
+      "url": "/nl/status",
+      "requirements": ["F10.11"]
+    }
+  ],
+  "requirements": {
+    "F1.3": {
+      "title": "Datamodel",
+      "text": "De oplossing moet toelaten dat de beheerder van het Vlaams Termennetwerk per bron kan mappen naar centrale resultaatstypes."
+    },
+    "F1.6": {
+      "title": "Overlap & bronvermelding",
+      "text": "De oplossing moet toelaten dat de beheerder van het Vlaams Termennetwerk overlappende resultaten uit verschillende bronnen naast elkaar kan tonen met duidelijke bronvermelding."
+    },
+    "F2.1": {
+      "title": "Zoeken",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie een zoekvraag kan sturen naar één geselecteerde bron."
+    },
+    "F2.2": {
+      "title": "Zoeken",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie een zoekvraag kan sturen naar meerdere geselecteerde bronnen tegelijk."
+    },
+    "F2.3": {
+      "title": "Zoeken",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie de lijst van bronnen kan meegeven in de zoekrequest."
+    },
+    "F2.4": {
+      "title": "Zoeken",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie een resultaatstype of entiteitstype kan meegeven bij een zoekvraag, zoals concept, persoon, organisatie, plaats of gebeurtenis."
+    },
+    "F2.5": {
+      "title": "Zoeken",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie kan zoeken op een ingevoerde term of naam."
+    },
+    "F2.6": {
+      "title": "Zoeken",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie het maximum aantal resultaten per bron kan beperken."
+    },
+    "F2.8": {
+      "title": "Performance",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie gedeeltelijke resultaten kan ontvangen bij timeout."
+    },
+    "F2.9": {
+      "title": "Federatieve zoekdienst",
+      "text": "De oplossing moet ondersteunen dat de afnemende applicatie zoekresultaten uit verschillende bronnen in één eenduidig resultaatformaat ontvangen."
+    },
+    "F2.10": {
+      "title": "Zoekkwaliteit",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie zoekresultaten kan beperken tot specifieke entiteitstypes zoals persoon, plaats, concept of organisatie."
+    },
+    "F2.11": {
+      "title": "Verdiepend zoeken",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie relaties zoals broader, narrower, related en exactMatch kan ophalen wanneer beschikbaar."
+    },
+    "F2.13": {
+      "title": "Federatieve zoekdienst",
+      "text": "De oplossing moet toelaten dat de API-integrator via één centrale API een zoekvraag kan sturen naar één of meerdere geselecteerde bronnen."
+    },
+    "F2.14": {
+      "title": "Zoeken met URI",
+      "text": "De oplossing moet toelaten dat de API-integrator een URI van een term kan valideren en de actuele metadata kunnen ophalen."
+    },
+    "F2.17": {
+      "title": "Federatieve zoekdienst",
+      "text": "De oplossing moet toelaten dat de eindgebruiker bij een zoekresultaat kan zien uit welke bron het resultaat komt."
+    },
+    "F2.18": {
+      "title": "Federatieve zoekdienst",
+      "text": "De oplossing moet toelaten dat de eindgebruiker kan zien wanneer een bron tijdelijk niet kon worden bevraagd."
+    },
+    "F2.19": {
+      "title": "Zoekkwaliteit",
+      "text": "De oplossing moet toelaten dat de eindgebruiker resultaten kan filteren per bron, type en taal."
+    },
+    "F2.20": {
+      "title": "Zoekkwaliteit",
+      "text": "De oplossing moet toelaten dat de eindgebruiker kan zoeken binnen alle beschikbare bronnen of binnen een zelf gekozen selectie van bronnen."
+    },
+    "F2.21": {
+      "title": "Zoeken",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface resultaten kan filteren op bron."
+    },
+    "F2.22": {
+      "title": "Zoeken met URI",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface naast zoeken met woorden ook rechtstreeks kan zoeken op URI."
+    },
+    "F2.23": {
+      "title": "Verdiepend zoeken",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface vanuit een zoekresultaat bredere, nauwere en gerelateerde termen kan bekijken en het hiërarchische pad van het resultaat kunnen zien wanneer de bron die relaties aanbiedt."
+    },
+    "F3.1": {
+      "title": "Broncatalogus",
+      "text": "De oplossing moet toelaten dat de API-integrator een machineleesbare catalogus van doorzoekbare terminologiebronnen kan ophalen."
+    },
+    "F3.2": {
+      "title": "Machineleesbare broncatalogus",
+      "text": "De oplossing moet toelaten dat de API-integrator de broncatalogus machineleesbaar kan ophalen, inclusief beschikbare bronnen, status, talen, resultaatstypes, technische beperkingen en bron-URI’s."
+    },
+    "F3.3": {
+      "title": "Bronnen ontdekken",
+      "text": "De oplossing moet toelaten dat de beheerder van het Vlaams Termennetwerk per bron metadata kan beheren zoals naam, bronhouder, inhoudelijk contactpunt, technisch contactpunt, status, talen, resultaatstypes, endpoint en bron-URI."
+    },
+    "F3.7": {
+      "title": "Broncatalogusbeheer",
+      "text": "De oplossing moet toelaten dat de beheerder van het Vlaams Termennetwerk per bron timeoutinstellingen kan configureren."
+    },
+    "F3.12": {
+      "title": "Bronnenlijst",
+      "text": "De oplossing moet toelaten dat de eindgebruiker een publieke lijst van beschikbare terminologiebronnen kan raadplegen."
+    },
+    "F3.13": {
+      "title": "Bronnenlijst",
+      "text": "De oplossing moet toelaten dat de eindgebruiker per bron taal, onderwerp, resultaatstypes, beschikbaarheid, bron-URI en link naar de originele bron kan zien."
+    },
+    "F4.1": {
+      "title": "Zoekresultaten",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie bij elk resultaat minstens label, URI, bron, resultaatstype en, afhankelijk van het type resultaat, beschrijving, scope note of identificerende metadata ontvangen."
+    },
+    "F4.2": {
+      "title": "Zoekresultaten",
+      "text": "De oplossing moet het resultaatstype van elk resultaat kunnen teruggeven, zoals concept, persoon, organisatie, plaats of gebeurtenis."
+    },
+    "F4.3": {
+      "title": "Termdetails",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie termdetails kan ophalen op basis van een URI."
+    },
+    "F4.4": {
+      "title": "Termdetails",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie bij lookup dezelfde kernvelden ontvangen als bij zoeken."
+    },
+    "F4.5": {
+      "title": "Termdetails",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie bij lookup een duidelijke fout krijgen wanneer een URI niet gevonden wordt."
+    },
+    "F4.6": {
+      "title": "Selectie en koppeling",
+      "text": "De oplossing moet bij selectie van een term of authority de aanbevolen opslaggegevens kunnen teruggeven, zoals URI, label, bron, resultaatstype, taal en eventueel beschrijving of identificerende metadata."
+    },
+    "F4.7": {
+      "title": "Selectie en koppeling",
+      "text": "De oplossing moet voorzien in de URI onveranderd ontvangen."
+    },
+    "F4.8": {
+      "title": "Selectie en koppeling",
+      "text": "De oplossing moet ondersteunen dat de afnemende applicatie naast de URI ook label, bron, resultaatstype en, afhankelijk van het type resultaat, beschrijving, scope note of identificerende metadata ontvangen."
+    },
+    "F4.10": {
+      "title": "Zoekresultaten",
+      "text": "De API-integrator resultaten uit verschillende bronnen in één uniform resultaatmodel ontvangt. De oplossing moet dit kunnen ondersteunen."
+    },
+    "F4.11": {
+      "title": "Zoekresultaten",
+      "text": "De oplossing moet ondersteunen dat de API-integrator dat ontbrekende velden expliciet leeg of afwezig blijven."
+    },
+    "F4.12": {
+      "title": "Termmetadata",
+      "text": "De oplossing moet toelaten dat de API-integrator in de API-documentatie kan zien welke velden verplicht, optioneel of bronafhankelijk zijn."
+    },
+    "F4.13": {
+      "title": "Persistente koppelingen",
+      "text": "De oplossing moet toelaten dat de API-integrator op basis van een opgeslagen identifier de actuele metadata van een term kan opvragen."
+    },
+    "F4.14": {
+      "title": "Termmetadata",
+      "text": "De oplossing moet toelaten dat de eindgebruiker bij authority-resultaten zoals personen, plaatsen of organisaties aanvullende identificerende metadata kan bekijken wanneer beschikbaar."
+    },
+    "F4.15": {
+      "title": "Zoekresultaten",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface kan zien uit welke bron een term komt."
+    },
+    "F4.16": {
+      "title": "Termdetail",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface op de detailpagina het hiërarchische pad van een resultaat kan zien wanneer de bron die informatie aanbiedt."
+    },
+    "F4.17": {
+      "title": "Termdetail",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface vanuit een resultaat kan doorklikken naar de originele detailpagina bij de bronhouder wanneer die beschikbaar is."
+    },
+    "F5.1": {
+      "title": "Hiërarchisch zoeken",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface binnen een geselecteerde bron door een boomstructuur of thesaurusstructuur kan zoeken wanneer de bron die aanbiedt."
+    },
+    "F7.2": {
+      "title": "Algemene zoekinterface",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface een algemene zoekinterface kan gebruiken bovenop de API."
+    },
+    "F7.3": {
+      "title": "Algemene zoekinterface",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface bronnen kan selecteren in de algemene zoekinterface."
+    },
+    "F7.4": {
+      "title": "Algemene zoekinterface",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface zoekresultaten kan bekijken met label, bron, type en URI."
+    },
+    "F7.5": {
+      "title": "Algemene zoekinterface",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface een detailweergave van een resultaat kan openen."
+    },
+    "F7.6": {
+      "title": "Algemene zoekinterface",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface de URI van een resultaat rechtstreeks vanuit de resultatenlijst kan kopiëren."
+    },
+    "F7.7": {
+      "title": "Algemene zoekinterface",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface de URI van een resultaat vanuit de detailweergave kan kopiëren."
+    },
+    "F8.1": {
+      "title": "Applicatie-integratie",
+      "text": "De oplossing moet toelaten dat de eindgebruiker vanuit een registratieveld in een beheersysteem termen of authorities kan zoeken in relevante bronnen."
+    },
+    "F8.2": {
+      "title": "Applicatie-integratie",
+      "text": "De oplossing moet toelaten dat de eindgebruiker een geselecteerde term of authority kan registreren bij een objectbeschrijving, inclusief label, bron en identifier."
+    },
+    "F8.3": {
+      "title": "Applicatie-integratie",
+      "text": "De oplossing moet toelaten dat de functioneel beheerder van een afnemende applicatie per registratieveld kan bepalen welke terminologiebronnen en resultaatstypes beschikbaar zijn."
+    },
+    "F10.1": {
+      "title": "Foutafhandeling",
+      "text": "De oplossing moet ondersteunen dat de afnemende applicatie gedeeltelijke resultaten kan ontvangen wanneer één bron faalt."
+    },
+    "F10.2": {
+      "title": "Foutafhandeling",
+      "text": "De oplossing moet toelaten dat de afnemende applicatie per bron kan zien of de zoekactie succesvol was, geen resultaten gaf of faalde."
+    },
+    "F10.3": {
+      "title": "Bronstatus",
+      "text": "De oplossing moet toelaten dat de eindgebruiker per bron kan zien wanneer een bron niet bevraagd kon worden doordat ze offline was of niet tijdig antwoordde."
+    },
+    "F10.4": {
+      "title": "Foutafhandeling",
+      "text": "De oplossing moet ondersteunen dat de API-integrator consistente foutcodes kan ontvangen."
+    },
+    "F10.5": {
+      "title": "Foutafhandeling",
+      "text": "De oplossing moet toelaten dat de API-integrator een timeout kan onderscheiden van “geen resultaten”."
+    },
+    "F10.9": {
+      "title": "Monitoring",
+      "text": "De oplossing moet toelaten dat de beheerder van het Vlaams Termennetwerk responstijden en foutpercentages per bron kan opvolgen."
+    },
+    "F10.11": {
+      "title": "Bronstatus",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface op de bronnenoverzichtspagina kan zien of een bron beschikbaar is."
+    },
+    "F10.12": {
+      "title": "Bronstatus",
+      "text": "De oplossing moet toelaten dat de gebruiker van de algemene zoekinterface na een zoekactie per bron kan zien of er resultaten gevonden zijn, geen resultaten gevonden zijn, de bron niet bereikbaar was of de bron te traag reageerde."
+    },
+    "F11.1": {
+      "title": "Documentatie",
+      "text": "De oplossing moet toelaten dat de API-integrator duidelijke API-documentatie kan raadplegen."
+    },
+    "F11.2": {
+      "title": "Documentatie",
+      "text": "De oplossing moet voorzien in een overzicht van foutcodes en foutscenario’s."
+    },
+    "F11.3": {
+      "title": "Documentatie",
+      "text": "De oplossing moet ondersteunen dat de API-integrator richtlijnen over welke gegevens bij selectie opgeslagen moeten worden, zoals URI, label, bron, resultaatstype en taal."
+    },
+    "F11.5": {
+      "title": "Documentatie",
+      "text": "De oplossing moet ondersteunen dat de API-integrator request- en responsevoorbeelden zien."
+    },
+    "F11.6": {
+      "title": "Documentatie",
+      "text": "De oplossing moet voorzien in een technische handleiding met API-calls, bronselectie, foutcodes, responsemodel en voorbeeldimplementaties."
+    },
+    "F11.8": {
+      "title": "Documentatie",
+      "text": "De oplossing moet toelaten dat de API-integrator voorbeeldrequests kan raadplegen voor zoeken in één of meerdere bronnen."
+    },
+    "F11.9": {
+      "title": "API-contract",
+      "text": "De documentatie moet duidelijk maken hoe bronfouten, time-outs en gedeeltelijke resultaten worden teruggegeven."
+    }
+  }
+}

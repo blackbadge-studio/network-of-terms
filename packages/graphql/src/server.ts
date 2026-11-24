@@ -264,6 +264,8 @@ export async function server(
   ].find((dir) => existsSync(join(dir, 'scenarios.json')));
   const testFiles: Record<string, string> = {
     'scenarios.json': 'application/json; charset=utf-8',
+    // The points of the tender meemoo accepts one by one in the feedback widget.
+    'acceptance.json': 'application/json; charset=utf-8',
     'runner.mjs': 'text/javascript; charset=utf-8',
   };
   server.route({

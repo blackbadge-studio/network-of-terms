@@ -945,6 +945,18 @@ describe('Server', () => {
     expect(page.body).toContain(
       '<script defer src="https://app.blackbadge.studio/feedback-widget.js" data-key="fbk_&quot;test"',
     );
+    // The acceptance tab gets the API's tests, and a test's query can be put in the editor.
+    expect(page.body).toContain('data-tests="api"');
+    expect(page.body).toContain("addEventListener('bbs-feedback:try'");
+    expect(page.body.indexOf('element.async = false')).toBeLessThan(
+      page.body.indexOf('./graphiql/main.js'),
+    );
+    const tests = await withWidget.inject({
+      method: 'GET',
+      url: '/tests/acceptance.json',
+    });
+    expect(tests.statusCode).toEqual(200);
+    expect(tests.json().tests.length).toBeGreaterThan(20);
     // The assets of the playground and the API itself are untouched.
     const assets = await withWidget.inject({
       method: 'GET',
