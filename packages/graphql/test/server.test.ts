@@ -927,6 +927,34 @@ describe('Server', () => {
     expect(other.statusCode).toEqual(404);
   });
 
+  it('shows the feedback widget on the playground only when a widget key is set', async () => {
+    const plain = await httpServer.inject({ method: 'GET', url: '/graphiql' });
+    expect(plain.statusCode).toEqual(200);
+    expect(plain.body).toContain('./graphiql/main.js');
+    expect(plain.body).not.toContain('feedback-widget');
+
+    const withWidget = await server(catalog, {
+      ...config,
+      FEEDBACK_WIDGET_KEY: 'fbk_"test',
+    });
+    const page = await withWidget.inject({ method: 'GET', url: '/graphiql' });
+    expect(page.statusCode).toEqual(200);
+    expect(page.headers['content-type']).toContain('text/html');
+    // Mercurius’s own page, with the widget’s script after it and the key safely quoted.
+    expect(page.body).toContain('./graphiql/main.js');
+    expect(page.body).toContain(
+      '<script defer src="https://app.blackbadge.studio/feedback-widget.js" data-key="fbk_&quot;test"',
+    );
+    // The assets of the playground and the API itself are untouched.
+    const assets = await withWidget.inject({
+      method: 'GET',
+      url: '/graphiql/config.js',
+    });
+    expect(assets.statusCode).toEqual(200);
+    expect(assets.body).toContain('GRAPHQL_ENDPOINT');
+    await withWidget.close();
+  });
+
   it('reports health with the loaded catalog and status service state', async () => {
     const response = await httpServer.inject({ method: 'GET', url: '/health' });
     expect(response.statusCode).toEqual(200);

@@ -18,6 +18,7 @@ import mercuriusLogging from 'mercurius-logging';
 import fastifyAccepts from '@fastify/accepts';
 import { StatusClient } from './status.js';
 import { CacheConfig, createCache } from './cache.js';
+import { playgroundWithFeedbackWidget } from './feedback.js';
 import { readFileSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -67,6 +68,20 @@ export async function server(
     lookup: Number(config.CACHE_TTL_LOOKUP ?? 0),
   };
   server.addHook('onClose', async () => cache.close());
+
+  // On a test environment the playground carries the feedback button: only with a widget key set.
+  // The hook answers before Mercurius’s own route for the page, which serves it without the widget.
+  if (config.FEEDBACK_WIDGET_KEY) {
+    const playground = playgroundWithFeedbackWidget(
+      config.FEEDBACK_WIDGET_KEY as string,
+      config.FEEDBACK_WIDGET_SCRIPT as string,
+    );
+    server.addHook('onRequest', async (req, reply) => {
+      if (req.method === 'GET' && req.url.split('?')[0] === '/graphiql') {
+        return reply.type('text/html; charset=utf-8').send(playground);
+      }
+    });
+  }
 
   await server.register(fastifyAccepts);
   await server.register(mercurius, {

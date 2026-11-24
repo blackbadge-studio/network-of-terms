@@ -69,6 +69,17 @@ const schema = {
       description:
         'Where the reconciliation process listens (npm run start:reconciliation).',
     },
+    FEEDBACK_WIDGET_KEY: {
+      type: 'string',
+      description:
+        'Public key of a Black Badge Studio feedback project. When set, the playground shows the ' +
+        'feedback button. For test environments; leave unset in production.',
+    },
+    FEEDBACK_WIDGET_SCRIPT: {
+      type: 'string',
+      default: 'https://app.blackbadge.studio/feedback-widget.js',
+      description: 'Where the feedback widget is loaded from.',
+    },
     MAX_LOOKUP_URIS: {
       type: 'number',
       default: 1000,
@@ -88,6 +99,8 @@ interface Env {
   MAX_LOOKUP_URIS: number;
   RECONCILIATION_ENABLED: boolean;
   RECONCILIATION_SERVICE_URL: string;
+  FEEDBACK_WIDGET_KEY?: string;
+  FEEDBACK_WIDGET_SCRIPT: string;
   CACHE_TTL_TERMS: number;
   CACHE_TTL_LOOKUP: number;
   CACHE_MAX_ENTRIES: number;
