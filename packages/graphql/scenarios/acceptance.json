@@ -1133,7 +1133,7 @@
       "example": [
         {
           "label": "Pagina",
-          "value": "Veelgestelde vragen voor ontwikkelaars"
+          "value": "Veelgestelde vragen voor beheerders van erfgoedcollecties"
         }
       ],
       "expect": "Een uitleg per foutmelding.",
