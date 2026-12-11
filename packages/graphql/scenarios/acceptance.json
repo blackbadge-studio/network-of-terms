@@ -684,6 +684,7 @@
       ],
       "expect": "Rubens met geboren, overleden, beroep en nationaliteit.",
       "url": "/nl/lookup?uri=http://www.wikidata.org/entity/Q5599",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-11.mp4",
       "requirements": ["F4.14", "F4.1"]
     },
     {
@@ -1065,8 +1066,9 @@
           "value": "Integratiegids"
         }
       ],
-      "expect": "Per stap een voorbeeldvraag met de knop Uitvoeren.",
+      "expect": "Bij elke stap die een vraag stelt, een voorbeeld met de knop Uitvoeren.",
       "url": "/nl/integratie",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/DO-02.mp4",
       "requirements": ["F11.5", "F11.8"],
       "partial": "De volledige documentatie volgt in het beheerportaal."
     },
@@ -1155,6 +1157,7 @@
       ],
       "expect": "Uitleg over de status en de metingen boven de lijst.",
       "url": "/nl/status",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/DO-07.mp4",
       "requirements": ["F10.11"]
     }
   ],
