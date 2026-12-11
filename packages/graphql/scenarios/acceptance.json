@@ -449,6 +449,7 @@
       ],
       "expect": "Per bron een rij dagen met hun beschikbaarheid; een dag aanklikken toont de metingen.",
       "url": "/nl/status",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/BC-09.mp4",
       "requirements": ["F3.2", "F10.9"]
     },
     {
@@ -469,6 +470,7 @@
       ],
       "expect": "Termen zoals avondjurken en cocktailjurken, met hun omschrijving.",
       "url": "/nl?q=jurk&datasets=https://vtmk.data.momu.be/id/100001",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-01.mp4",
       "requirements": ["F7.2", "F2.5"]
     },
     {
@@ -489,6 +491,7 @@
       ],
       "expect": "Dezelfde jurken als met “jurk”, gevonden via hun Engelse naam.",
       "url": "/nl?q=dress&datasets=https://vtmk.data.momu.be/id/100001",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-02.mp4",
       "requirements": ["F2.19"]
     },
     {
@@ -513,6 +516,7 @@
       ],
       "expect": "De namen van de termen in het Engels; een omschrijving die alleen in het Nederlands bestaat, staat er met “NL” bij.",
       "url": "/en?q=jurk&datasets=https://vtmk.data.momu.be/id/100001",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-03.mp4",
       "requirements": ["F2.19"]
     },
     {
@@ -533,6 +537,7 @@
       ],
       "expect": "Bij alle bronnen een antwoord van elke bron; bij een eigen selectie alleen van die bronnen.",
       "url": "/nl?q=Gent",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-04.mp4",
       "requirements": ["F2.20", "F7.3"]
     },
     {
@@ -549,6 +554,7 @@
       ],
       "expect": "De term “onderbroeken” met zijn details.",
       "url": "/nl/lookup?uri=https://vtmk.data.momu.be/id/106033",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-05.mp4",
       "requirements": ["F2.22"]
     },
     {
@@ -573,6 +579,7 @@
       ],
       "expect": "Eerst resultaten van beide bronnen, daarna alleen van de bron die overblijft.",
       "url": "/nl?q=hoed&datasets=https://vtmk.data.momu.be/id/100001,https://stad.gent/id/conceptscheme/concept",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-06.mp4",
       "requirements": ["F2.21", "F2.19"]
     },
     {
@@ -597,6 +604,7 @@
       ],
       "expect": "Alleen personen, zoals Peter Paul Rubens; geen schilderijen of straten.",
       "url": "/nl?q=Rubens&datasets=https://www.wikidata.org%23alle-entiteiten,https://data.rkd.nl/rkdartists&genres=https://termennetwerk.meemoo.be/genres/persoon",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-07.mp4",
       "requirements": ["F2.19", "F2.4"]
     },
     {
@@ -617,6 +625,7 @@
       ],
       "expect": "Een blok per bron, elk met zijn naam en zijn aantal resultaten.",
       "url": "/nl?q=hoed&datasets=https://vtmk.data.momu.be/id/100001,https://stad.gent/id/conceptscheme/concept",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-08.mp4",
       "requirements": ["F1.6", "F2.17"]
     },
     {
@@ -637,6 +646,7 @@
       ],
       "expect": "Bij elk resultaat de naam van de bron en de bronhouder.",
       "url": "/nl?q=hoed&datasets=https://vtmk.data.momu.be/id/100001,https://stad.gent/id/conceptscheme/concept",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-09.mp4",
       "requirements": ["F4.15", "F2.17"]
     },
     {
@@ -657,6 +667,7 @@
       ],
       "expect": "Een pagina met de naam, de omschrijving, de URI en de verwante termen.",
       "url": "/nl?q=jurk&datasets=https://vtmk.data.momu.be/id/100001",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-10.mp4",
       "requirements": ["F7.5", "F7.4"]
     },
     {
@@ -689,6 +700,7 @@
       ],
       "expect": "Onder de term een bredere term en een lijst nauwere termen, allemaal aanklikbaar.",
       "url": "/nl/lookup?uri=https://vtmk.data.momu.be/id/106052",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-12.mp4",
       "requirements": ["F2.23"]
     },
     {
@@ -709,6 +721,7 @@
       ],
       "expect": "Bovenaan “kleding › ondergoed › onderbroeken”; de boom staat op die plaats open.",
       "url": "/nl/hierarchie?bron=https://vtmk.data.momu.be/id/100001&term=https://vtmk.data.momu.be/id/106033",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-13.mp4",
       "requirements": ["F4.16", "F5.1", "F2.23"]
     },
     {
@@ -729,6 +742,7 @@
       ],
       "expect": "Het webadres van de term in je klembord, bijvoorbeeld https://vtmk.data.momu.be/id/105840.",
       "url": "/nl?q=jurk&datasets=https://vtmk.data.momu.be/id/100001",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-14.mp4",
       "requirements": ["F7.6", "F7.7"]
     },
     {
@@ -749,6 +763,7 @@
       ],
       "expect": "Een nieuw tabblad met de term op de website van de bron.",
       "url": "/nl?q=jurk&datasets=https://vtmk.data.momu.be/id/100001",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-15.mp4",
       "requirements": ["F4.17"]
     },
     {
@@ -769,6 +784,7 @@
       ],
       "expect": "Per bron de melding “geen resultaten”; een bron die niet antwoordt, krijgt een eigen melding.",
       "url": "/nl?q=qzxvbnmlkj",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-16.mp4",
       "requirements": ["F2.18", "F10.3", "F10.12"]
     },
     {
@@ -776,17 +792,18 @@
       "section": "3.4.3",
       "group": "ui",
       "title": "Vlaamse huisstijl, terminologie, contact",
-      "explanation": "De interface volgt de huisstijl van meemoo, in vier vormgevingen om uit te kiezen. Je wisselt ze met het menu rechtsboven.",
+      "explanation": "De interface volgt de huisstijl van meemoo, in vijf vormgevingen om uit te kiezen. Je wisselt ze met het menu rechtsboven.",
       "example": [
         {
           "label": "Probeer",
           "value": "het menu met “Helder” rechtsboven"
         }
       ],
-      "expect": "Vier vormgevingen; de keuze blijft bewaard.",
+      "expect": "Vijf vormgevingen; de keuze blijft bewaard.",
       "url": "/nl",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/ZI-17.mp4",
       "requirements": ["F7.2"],
-      "partial": "Vier vormgevingen om uit te kiezen; de definitieve kiest meemoo."
+      "partial": "Vijf vormgevingen om uit te kiezen; de definitieve kiest meemoo."
     },
     {
       "id": "AI-01",
@@ -802,6 +819,7 @@
       ],
       "expect": "Een voorbeeldvraag met een knop Uitvoeren; het antwoord verschijnt eronder.",
       "url": "/nl/integratie#zoeken",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/AI-01.mp4",
       "requirements": ["F8.1", "F11.8"]
     },
     {
@@ -822,6 +840,7 @@
       ],
       "expect": "De voorbeeldwidget zoekt alleen in de gekozen bronnen en types; de code eronder past zich aan.",
       "url": "/nl/widget",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/AI-02.mp4",
       "requirements": ["F8.3"]
     },
     {
@@ -842,6 +861,7 @@
       ],
       "expect": "De gekozen term verschijnt als keuze, met naam, bron en URI.",
       "url": "/nl/widget",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/AI-03.mp4",
       "requirements": ["F8.1", "F8.2"]
     },
     {
@@ -858,6 +878,7 @@
       ],
       "expect": "Een voorbeeld van wat je bewaart: URI, naam, bron, type en taal.",
       "url": "/nl/integratie#bewaren",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/AI-04.mp4",
       "requirements": ["F4.7", "F8.2", "F11.3"]
     },
     {
@@ -926,6 +947,7 @@
       ],
       "expect": "Bij elke bron “Beschikbaar” of “Niet beschikbaar”, met de datum van de laatste controle.",
       "url": "/nl/sources",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/MO-01.mp4",
       "requirements": ["F10.11", "F3.13", "F3.12"]
     },
     {
@@ -946,6 +968,7 @@
       ],
       "expect": "Per bron het aantal resultaten, of een melding als de bron niet antwoordde.",
       "url": "/nl?q=Gent",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/MO-02.mp4",
       "requirements": ["F10.12", "F2.18"]
     },
     {
@@ -1010,6 +1033,7 @@
       ],
       "expect": "Per meting het tijdstip, de status en de responstijd.",
       "url": "/nl/status",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/MO-05.mp4",
       "requirements": ["F10.9"],
       "partial": "Het soort fout wordt nog niet bewaard."
     },
@@ -1060,6 +1084,7 @@
       ],
       "expect": "Uitleg en een voorbeeldvraag om de bronnen op te halen.",
       "url": "/nl/integratie#bronnen",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/DO-03.mp4",
       "requirements": ["F11.6"],
       "partial": "De volledige documentatie volgt in het beheerportaal."
     },
@@ -1077,6 +1102,7 @@
       ],
       "expect": "Uitleg en een voorbeeldvraag met een zoekwoord.",
       "url": "/nl/integratie#zoeken",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/DO-04.mp4",
       "requirements": ["F11.6"],
       "partial": "De volledige documentatie volgt in het beheerportaal."
     },
@@ -1094,6 +1120,7 @@
       ],
       "expect": "Uitleg en een voorbeeldvraag met een URI.",
       "url": "/nl/integratie#opzoeken",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/DO-05.mp4",
       "requirements": ["F11.6", "F4.13"],
       "partial": "De volledige documentatie volgt in het beheerportaal."
     },
@@ -1111,6 +1138,7 @@
       ],
       "expect": "Een uitleg per foutmelding.",
       "url": "/nl/faq1#ServerError",
+      "demo": "https://vlaams-termennetwerk-ui-production-zi7ngv.laravel.cloud/acceptatie/DO-06.mp4",
       "requirements": ["F11.2", "F11.9"]
     },
     {
